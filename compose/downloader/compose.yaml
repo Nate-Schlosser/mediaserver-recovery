@@ -1,0 +1,34 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  nzbget:
+    image: linuxserver/nzbget:latest
+    container_name: nzbget
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  nzbhydra:
+    image: linuxserver/nzbhydra2:latest
+    container_name: nzbhydra
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  prowlarr:
+    image: linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+networks:
+  proxy: null

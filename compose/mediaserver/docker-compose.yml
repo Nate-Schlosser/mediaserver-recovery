@@ -1,0 +1,170 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    restart: unless-stopped
+    ports:
+    - 3000:3000
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - dockhand_data:/app/data
+    - /home/nate:/config
+    networks:
+    - proxy
+  duplicati:
+    image: linuxserver/duplicati
+    restart: unless-stopped
+    ports:
+    - 8200:8200
+    volumes:
+    - ./:/source
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    restart: unless-stopped
+    networks:
+    - vpn
+    environment:
+      DNS_ADDRESS: null
+      FIREWALL_ALLOW_INCOMING: null
+      SERVER_COUNTRIES: null
+      TZ: null
+      VPN_SERVICE_PROVIDER: null
+      VPN_TYPE: null
+      WIREGUARD_ADDRESSES: null
+      WIREGUARD_PRIVATE_KEY: null
+  homer:
+    image: b4bz/homer
+    container_name: homer
+    restart: unless-stopped
+    ports:
+    - 8099:8080
+    networks:
+    - proxy
+    environment:
+      INIT_ASSETS: null
+  jellyfin:
+    image: linuxserver/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      JELLYFIN_PublishedServerUrl: null
+      PGID: null
+      PUID: null
+      TZ: null
+  netdata:
+    image: netdata/netdata
+    restart: unless-stopped
+    ports:
+    - 19999:19999
+    volumes:
+    - /proc:/host/proc:ro
+    - /sys:/host/sys:ro
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    ports:
+    - 80:80
+    - 443:443
+    - 81:81
+    networks:
+    - proxy
+  nzbget:
+    image: linuxserver/nzbget
+    container_name: nzbget
+    restart: unless-stopped
+    ports:
+    - 6789:6789
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  nzbhydra:
+    image: linuxserver/nzbhydra2
+    restart: unless-stopped
+    ports:
+    - 5076:5076
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  ombi:
+    image: linuxserver/ombi
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  plex:
+    image: linuxserver/plex:1.41.0
+    restart: unless-stopped
+    ports:
+    - 32400:32400
+    environment:
+      PGID: null
+      PLEX_CLAIM: null
+      PUID: null
+      TZ: null
+  prowlarr:
+    image: linuxserver/prowlarr
+    container_name: prowlarr
+    restart: unless-stopped
+    ports:
+    - 9696:9696
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  radarr:
+    image: linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  sonarr:
+    image: linuxserver/sonarr:4.0.9@sha256:98c21a64377619ec74778c70cc2e74d3e978a4d2c61f97b9ad88a0e5bc0766f9
+    container_name: sonarr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  syncthing:
+    image: linuxserver/syncthing
+    restart: unless-stopped
+    ports:
+    - 8384:8384
+    - 22000:22000/tcp
+    - 22000:22000/udp
+    - 21027:21027/udp
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+networks:
+  media: null
+  proxy: null
+  vpn: null
+volumes:
+  dockhand_data: null

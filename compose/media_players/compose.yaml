@@ -1,0 +1,66 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  ersatztv:
+    image: ghcr.io/ersatztv/legacy:latest
+    container_name: ersatztv
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      TZ: null
+  jellyfin:
+    image: linuxserver/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    volumes:
+    - /mnt/bulk-storage/jellyfin-transcodes:/config/cache/transcodes
+    networks:
+    - proxy
+    environment:
+      JELLYFIN_PublishedServerUrl: null
+      PGID: null
+      PUID: null
+      TZ: null
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    container_name: tdarr
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8265:8265
+    volumes:
+    - /mnt/ssd/tdarr-temp:/temp
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+      UMASK_SET: null
+      ffmpegVersion: null
+      inContainer: null
+      internalNode: null
+      serverIP: null
+      serverPort: null
+      webUIPort: null
+  tdarr-node:
+    image: ghcr.io/haveagitgat/tdarr_node:latest
+    container_name: tdarr-node
+    restart: unless-stopped
+    volumes:
+    - /mnt/ssd/tdarr-temp:/temp
+    depends_on:
+    - tdarr
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+      UMASK_SET: null
+      ffmpegVersion: null
+      inContainer: null
+      nodeName: null
+      serverIP: null
+      serverPort: null
+networks:
+  proxy: null

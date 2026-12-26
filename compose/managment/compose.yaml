@@ -1,0 +1,42 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  radarr:
+    image: linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:latest
+    container_name: recyclarr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      TZ: null
+  seerr:
+    image: mi7chal/seerr:oidc-autolink
+    container_name: seerr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      LOG_LEVEL: null
+      PORT: null
+      TZ: null
+  sonarr:
+    image: linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+networks:
+  proxy: null

@@ -1,0 +1,19 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  clarkendar:
+    container_name: clarkendar
+    restart: unless-stopped
+    volumes:
+    - ./data:/data
+    networks:
+    - proxy
+    environment:
+      APP_PASSWORD: null
+      APP_USERNAME: null
+      CLARKENDAR_DATA: null
+      GOOGLE_CLIENT_ID: null
+      GOOGLE_CLIENT_SECRET: null
+      PUBLIC_URL: null
+      TRUST_PROXY_AUTH: null
+networks:
+  proxy: null

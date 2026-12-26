@@ -1,0 +1,26 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    restart: unless-stopped
+    ports:
+    - 3000:3000
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - dockhand_data:/app/data
+    - /home/nate:/config
+    networks:
+    - proxy
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    networks:
+    - proxy
+    environment:
+      TZ: null
+networks:
+  proxy: null
+volumes:
+  dockhand_data: null

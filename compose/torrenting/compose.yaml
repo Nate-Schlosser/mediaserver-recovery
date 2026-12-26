@@ -1,0 +1,38 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun-torrent
+    restart: unless-stopped
+    ports:
+    - 192.168.0.200:8112:8080/tcp
+    - 100.102.163.127:8112:8080/tcp
+    volumes:
+    - /home/nate/docker/config/gluetun-torrent:/gluetun
+    environment:
+      FIREWALL_INPUT_PORTS: null
+      FIREWALL_OUTBOUND_SUBNETS: null
+      SERVER_COUNTRIES: null
+      TZ: null
+      VPN_PORT_FORWARDING: null
+      VPN_PORT_FORWARDING_DOWN_COMMAND: null
+      VPN_PORT_FORWARDING_PROVIDER: null
+      VPN_PORT_FORWARDING_UP_COMMAND: null
+      VPN_SERVICE_PROVIDER: null
+      VPN_TYPE: null
+      WIREGUARD_ADDRESSES: null
+      WIREGUARD_PRIVATE_KEY: null
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    volumes:
+    - /home/nate/docker/config/qbittorrent:/config
+    - /mnt/bulk-storage:/data
+    depends_on:
+    - gluetun
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+      WEBUI_PORT: null

@@ -1,0 +1,15 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  fish-feeder:
+    container_name: fish-feeder
+    restart: unless-stopped
+    ports:
+    - 8097:8080
+    volumes:
+    - ./data:/data
+    environment:
+      DATA_DIR: null
+      ESP_BASE_URL: null
+      FEEDER_TOKEN: null
+      HTTP_PORT: null
+      TZ: null

@@ -1,0 +1,208 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  diun:
+    image: crazymax/diun:latest
+    container_name: diun
+    restart: unless-stopped
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+    - proxy
+    environment:
+      DIUN_DB_PATH: null
+      DIUN_PROVIDERS_DOCKER: null
+      DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT: null
+      DIUN_WATCH_SCHEDULE: null
+      DIUN_WATCH_WORKERS: null
+      LOG_LEVEL: null
+      TZ: null
+  duplicati:
+    image: linuxserver/duplicati:latest
+    container_name: duplicati
+    restart: unless-stopped
+    volumes:
+    - /:/source/root
+    networks:
+    - proxy
+    environment:
+      PGID: null
+      PUID: null
+      TZ: null
+  filebrowser:
+    image: gtstef/filebrowser:stable
+    container_name: filebrowser
+    restart: unless-stopped
+    ports:
+    - 8086:80
+    volumes:
+    - /:/folder
+    networks:
+    - proxy
+  homarr:
+    image: ghcr.io/homarr-labs/homarr:latest
+    container_name: homarr
+    restart: unless-stopped
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - ./homarr/appdata:/appdata
+    networks:
+    - proxy
+    environment:
+      INIT_ASSETS: null
+      SECRET_ENCRYPTION_KEY: null
+      TZ: null
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    volumes:
+    - ./homepage/config:/app/config
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /mnt/bulk-storage:/mnt/bulk-storage:ro
+    - /mnt/ssd:/mnt/ssd:ro
+    networks:
+    - proxy
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: null
+      PGID: null
+      PUID: null
+      TZ: null
+  jellystat:
+    image: cyfershepard/jellystat:latest
+    container_name: jellystat
+    restart: unless-stopped
+    volumes:
+    - /mnt/ssd/jellystat/backup-data:/app/backend/backup-data
+    depends_on:
+    - jellystat-db
+    networks:
+    - proxy
+    environment:
+      JWT_SECRET: null
+      POSTGRES_DB: null
+      POSTGRES_IP: null
+      POSTGRES_PASSWORD: null
+      POSTGRES_PORT: null
+      POSTGRES_USER: null
+      TZ: null
+  jellystat-db:
+    image: postgres:16-alpine
+    container_name: jellystat-db
+    restart: unless-stopped
+    volumes:
+    - /mnt/ssd/jellystat/postgres:/var/lib/postgresql/data
+    networks:
+    - proxy
+    environment:
+      POSTGRES_DB: null
+      POSTGRES_PASSWORD: null
+      POSTGRES_USER: null
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: litellm
+    ports:
+    - 4000:4000
+    volumes:
+    - /home/nate/docker/config/litellm/litellm_config.yaml:/app/config.yaml
+    networks:
+    - proxy
+  netdata:
+    image: netdata/netdata:stable
+    container_name: netdata
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:19999:19999
+    volumes:
+    - /etc/passwd:/host/etc/passwd:ro
+    - /etc/group:/host/etc/group:ro
+    - /etc/localtime:/etc/localtime:ro
+    - /proc:/host/proc:ro
+    - /sys:/host/sys:ro
+    - /etc/os-release:/host/etc/os-release:ro
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+    - proxy
+  nextcloud:
+    image: nextcloud:apache
+    container_name: nextcloud
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8087:80
+    volumes:
+    - /mnt/ssd/nextcloud/html:/var/www/html
+    - /mnt/bulk-storage/nextcloud/data:/var/www/html/data
+    - /mnt/bulk-storage/media/games:/external-games:ro
+    depends_on:
+    - nextcloud-db
+    - nextcloud-redis
+    networks:
+    - proxy
+    environment:
+      APACHE_DISABLE_REWRITE_IP: null
+      NEXTCLOUD_ADMIN_USER: null
+      NEXTCLOUD_TRUSTED_DOMAINS: null
+      OVERWRITEHOST: null
+      OVERWRITEPROTOCOL: null
+      PHP_MEMORY_LIMIT: null
+      PHP_UPLOAD_LIMIT: null
+      POSTGRES_DB: null
+      POSTGRES_HOST: null
+      POSTGRES_USER: null
+      REDIS_HOST: null
+      TRUSTED_PROXIES: null
+  nextcloud-cron:
+    image: nextcloud:apache
+    container_name: nextcloud-cron
+    restart: unless-stopped
+    volumes:
+    - /mnt/ssd/nextcloud/html:/var/www/html
+    - /mnt/bulk-storage/nextcloud/data:/var/www/html/data
+    - /mnt/bulk-storage/media/games:/external-games:ro
+    depends_on:
+    - nextcloud
+    networks:
+    - proxy
+  nextcloud-db:
+    image: postgres:16-alpine
+    container_name: nextcloud-db
+    restart: unless-stopped
+    volumes:
+    - /mnt/ssd/nextcloud/postgres:/var/lib/postgresql/data
+    networks:
+    - proxy
+    environment:
+      POSTGRES_DB: null
+      POSTGRES_USER: null
+  nextcloud-redis:
+    image: redis:7-alpine
+    container_name: nextcloud-redis
+    restart: unless-stopped
+    volumes:
+    - /mnt/ssd/nextcloud/redis:/data
+    networks:
+    - proxy
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:master-omnibus
+    container_name: scrutiny
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8088:8080
+    volumes:
+    - /run/udev:/run/udev:ro
+    - /dev:/dev
+    networks:
+    - proxy
+    environment:
+      COLLECTOR_CRON_SCHEDULE: null
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3003:3001
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+    - proxy
+networks:
+  proxy: null

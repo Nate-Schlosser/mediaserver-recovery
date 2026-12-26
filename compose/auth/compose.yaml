@@ -1,0 +1,53 @@
+# Recovery reference. Restore the original Compose file before deploying.
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+    - database:/var/lib/postgresql/data
+    networks:
+    - auth_default
+    environment:
+      POSTGRES_DB: null
+      POSTGRES_PASSWORD: null
+      POSTGRES_USER: null
+  server:
+    restart: unless-stopped
+    volumes:
+    - ./data:/data
+    - ./custom-templates:/templates
+    depends_on:
+    - postgresql
+    networks:
+    - auth_default
+    - proxy
+    environment:
+      AUTHENTIK_HOST: null
+      AUTHENTIK_POSTGRESQL__HOST: null
+      AUTHENTIK_POSTGRESQL__NAME: null
+      AUTHENTIK_POSTGRESQL__PASSWORD: null
+      AUTHENTIK_POSTGRESQL__USER: null
+      AUTHENTIK_SECRET_KEY: null
+  worker:
+    restart: unless-stopped
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - ./data:/data
+    - ./custom-templates:/templates
+    depends_on:
+    - postgresql
+    networks:
+    - auth_default
+    - proxy
+    environment:
+      AUTHENTIK_HOST: null
+      AUTHENTIK_POSTGRESQL__HOST: null
+      AUTHENTIK_POSTGRESQL__NAME: null
+      AUTHENTIK_POSTGRESQL__PASSWORD: null
+      AUTHENTIK_POSTGRESQL__USER: null
+      AUTHENTIK_SECRET_KEY: null
+networks:
+  auth_default: null
+  proxy: null
+volumes:
+  database: null
